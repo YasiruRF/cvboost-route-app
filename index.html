@@ -324,11 +324,17 @@
       }
       .stamp-slot .co-name {
         position: absolute;
-        bottom: 6px;
-        font: 700 9px "Space Mono";
+        bottom: 4px;
+        left: 2px;
+        right: 2px;
+        font: 700 clamp(6.5px, 2.2vw, 9px) "Space Mono";
         opacity: 0.5;
-        letter-spacing: 0.03em;
+        letter-spacing: 0.02em;
         text-transform: uppercase;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .slot-info {
         font: 700 9px "Space Mono";
@@ -337,26 +343,28 @@
         border: 2px solid rgba(7, 23, 43, 0.3);
         background: rgba(255, 255, 255, 0.55);
         border-radius: 50%;
-        width: 60%;
-        height: 60%;
+        width: 68%;
+        height: 68%;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 3px;
-        padding: 6px;
+        gap: 2px;
+        padding: 4px;
         position: relative;
         z-index: 1;
       }
       .slot-info b {
-        font: 900 12px "Archivo Black";
+        font: 900 clamp(7.5px, 3.2vw, 12px) "Archivo Black";
         letter-spacing: -0.3px;
         text-transform: uppercase;
-        line-height: 1;
+        line-height: 1.05;
+        white-space: nowrap;
       }
       .slot-info span {
-        font: 700 9px "Space Mono";
+        font: 700 clamp(6.5px, 2.4vw, 9px) "Space Mono";
         opacity: 0.65;
+        white-space: nowrap;
       }
       .stamp-mark {
         position: absolute;
@@ -366,8 +374,8 @@
         border: 3px solid var(--stamp);
         color: var(--stamp);
         border-radius: 50%;
-        width: 60%;
-        height: 60%;
+        width: 68%;
+        height: 68%;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -378,15 +386,17 @@
         z-index: 2;
         mix-blend-mode: multiply;
         background: rgba(255, 253, 246, 0.35);
+        padding: 4px;
       }
       .stamp-mark b {
-        font: 900 14px "Archivo Black";
+        font: 900 clamp(8px, 3.4vw, 14px) "Archivo Black";
         letter-spacing: -0.3px;
         line-height: 1.1;
         text-transform: uppercase;
+        white-space: nowrap;
       }
       .stamp-mark span {
-        font: 700 8px "Space Mono";
+        font: 700 clamp(6.5px, 2.2vw, 8px) "Space Mono";
         margin-top: 3px;
       }
       .stamp-mark:before,
@@ -409,18 +419,18 @@
         opacity: 0.3;
       }
       .no-slot-mark {
-        font: 700 9px "Space Mono";
+        font: 700 clamp(6.5px, 2.4vw, 9px) "Space Mono";
         color: rgba(7, 23, 43, 0.4);
         text-transform: uppercase;
         letter-spacing: 0.05em;
         border: 2px solid rgba(7, 23, 43, 0.2);
         border-radius: 50%;
-        width: 60%;
-        height: 60%;
+        width: 68%;
+        height: 68%;
         display: grid;
         place-items: center;
         text-align: center;
-        padding: 6px;
+        padding: 4px;
       }
 
       .foot-note {
@@ -453,14 +463,35 @@
       .logout-btn:active {
         transform: scale(0.98);
       }
-      .info {
-        margin-top: 26px;
-        color: white;
-        font-size: 13px;
-        font-weight: 600;
-        text-align: center;
-        line-height: 1.6;
-        opacity: 0.9;
+
+      /* --- mobile --- */
+      @media (max-width: 480px) {
+        body {
+          padding: 20px 12px;
+        }
+        .card {
+          padding: 18px 16px;
+          box-shadow: 6px 6px 0 var(--ink);
+        }
+        .card-head h1 {
+          font-size: 21px;
+        }
+        .card-head .badge {
+          width: 42px;
+          height: 42px;
+          font-size: 16px;
+        }
+        .greeting {
+          font-size: 17px;
+        }
+        .stamps {
+          gap: 10px;
+        }
+      }
+      @media (max-width: 360px) {
+        .stamps {
+          grid-template-columns: repeat(2, 1fr);
+        }
       }
     </style>
   </head>
