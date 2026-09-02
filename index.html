@@ -710,7 +710,7 @@
         const fullName = entries[0] ? entries[0].name : "";
         const firstName = fullName.split(" ")[0] || "there";
         greetingEl.innerHTML = `Hi, <span>${firstName}</span>!`;
-        delegateIdEl.textContent = `DELEGATE №${id}`;
+        delegateIdEl.textContent = `DELEGATE ${id}`;
         delegateNameEl.textContent = fullName;
 
         const visitedKey = `visited_${id}`;
