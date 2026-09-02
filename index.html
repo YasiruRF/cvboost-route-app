@@ -1,147 +1,534 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Route Passport</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
-:root{
-  --blue:#0867d8; --yellow:#ffd21c; --paper:#f4f0e5; --ink:#07172b; --white:#fffdf6; --purple:#8f55ff;
-  --stamp:#b3231c;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--blue);color:var(--ink);font-family:Inter,Arial,sans-serif;min-height:100vh;padding:40px 20px}
-.wrap{max-width:640px;margin:auto}
-.label{color:white;font:700 11px "Space Mono";text-align:center;margin-bottom:18px;opacity:.8}
-[hidden]{display:none!important}
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Route Passport</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap");
+      :root {
+        --blue: #0867d8;
+        --yellow: #ffd21c;
+        --paper: #f4f0e5;
+        --ink: #07172b;
+        --white: #fffdf6;
+        --purple: #8f55ff;
+        --stamp: #b3231c;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--blue);
+        color: var(--ink);
+        font-family: Inter, Arial, sans-serif;
+        min-height: 100vh;
+        padding: 40px 20px;
+      }
+      .wrap {
+        max-width: 640px;
+        margin: auto;
+      }
+      .label {
+        color: white;
+        font: 700 11px "Space Mono";
+        text-align: center;
+        margin-bottom: 18px;
+        opacity: 0.8;
+        animation: fadeSlideUp 0.5s ease both;
+      }
+      [hidden] {
+        display: none !important;
+      }
 
-.card{
-  background:var(--paper);border:4px solid var(--ink);border-radius:10px;padding:26px 28px;
-  box-shadow:10px 10px 0 var(--ink);position:relative;
-  background-image:
-    radial-gradient(circle at 15% 20%, rgba(7,23,43,.04) 0, transparent 40%),
-    radial-gradient(circle at 85% 80%, rgba(7,23,43,.04) 0, transparent 40%);
-}
-.card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;padding-bottom:16px;border-bottom:2px dashed rgba(7,23,43,.25)}
-.card-head h1{font:900 26px "Archivo Black";letter-spacing:-1px;text-transform:uppercase}
-.card-head p{font:700 10px "Space Mono";margin-top:6px;opacity:.7}
-.card-head .badge{
-  width:52px;height:52px;border:3px solid var(--ink);border-radius:50%;display:grid;place-items:center;
-  font:900 20px "Archivo Black";background:white;flex-shrink:0
-}
-.delegate-row{display:flex;justify-content:space-between;font:700 10px "Space Mono";padding:14px 0;opacity:.75}
-.greeting{font:800 19px Inter,Arial,sans-serif;letter-spacing:-.2px;padding-top:16px}
-.greeting span{color:var(--blue)}
+      @keyframes fadeSlideUp {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes cardIn {
+        from {
+          opacity: 0;
+          transform: translateY(24px) scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      @keyframes sway {
+        0%,
+        100% {
+          transform: rotate(-5deg);
+        }
+        50% {
+          transform: rotate(5deg);
+        }
+      }
+      @keyframes stampFlash {
+        0% {
+          box-shadow: 0 0 0 0 rgba(179, 35, 28, 0.35);
+        }
+        100% {
+          box-shadow: 0 0 0 16px rgba(179, 35, 28, 0);
+        }
+      }
+      @keyframes shake {
+        10%,
+        90% {
+          transform: translateX(-1px);
+        }
+        20%,
+        80% {
+          transform: translateX(3px);
+        }
+        30%,
+        50%,
+        70% {
+          transform: translateX(-6px);
+        }
+        40%,
+        60% {
+          transform: translateX(6px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation-duration: 0.001s !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.001s !important;
+        }
+      }
 
-/* --- login form --- */
-#login-view .card{max-width:420px;margin:0 auto}
-.field{margin-top:18px}
-.field label{display:block;font:700 10px "Space Mono";text-transform:uppercase;letter-spacing:.05em;opacity:.7;margin-bottom:8px}
-.field input{
-  width:100%;padding:14px 16px;font:700 16px "Space Mono";background:var(--white);
-  border:2px solid var(--ink);border-radius:6px;color:var(--ink);letter-spacing:.03em
-}
-.field input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(8,103,216,.2)}
-.submit-btn{
-  width:100%;margin-top:22px;padding:15px;font:900 14px "Archivo Black";text-transform:uppercase;letter-spacing:.5px;
-  background:var(--yellow);border:3px solid var(--ink);border-radius:6px;color:var(--ink);cursor:pointer;
-  box-shadow:4px 4px 0 var(--ink);transition:transform .12s, box-shadow .12s
-}
-.submit-btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
-.submit-btn:disabled{opacity:.5;cursor:not-allowed}
-.error-msg{
-  margin-top:14px;padding:10px 12px;background:rgba(179,35,28,.1);border:2px solid var(--stamp);
-  border-radius:6px;color:var(--stamp);font:700 11px "Space Mono";text-align:center
-}
+      .card {
+        background: var(--paper);
+        border: 4px solid var(--ink);
+        border-radius: 10px;
+        padding: 26px 28px;
+        box-shadow: 10px 10px 0 var(--ink);
+        position: relative;
+        background-image:
+          radial-gradient(
+            circle at 15% 20%,
+            rgba(7, 23, 43, 0.04) 0,
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at 85% 80%,
+            rgba(7, 23, 43, 0.04) 0,
+            transparent 40%
+          );
+        animation: cardIn 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+      }
+      .card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 6px;
+        padding-bottom: 16px;
+        border-bottom: 2px dashed rgba(7, 23, 43, 0.25);
+      }
+      .card-head h1 {
+        font: 900 26px "Archivo Black";
+        letter-spacing: -1px;
+        text-transform: uppercase;
+      }
+      .card-head p {
+        font: 700 10px "Space Mono";
+        margin-top: 6px;
+        opacity: 0.7;
+      }
+      .card-head .badge {
+        width: 52px;
+        height: 52px;
+        border: 3px solid var(--ink);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font: 900 20px "Archivo Black";
+        background: white;
+        flex-shrink: 0;
+        animation: sway 3.2s ease-in-out infinite;
+        transform-origin: 50% 85%;
+      }
+      .delegate-row {
+        display: flex;
+        justify-content: space-between;
+        font: 700 10px "Space Mono";
+        padding: 14px 0;
+        opacity: 0.75;
+      }
+      .greeting {
+        font:
+          800 19px Inter,
+          Arial,
+          sans-serif;
+        letter-spacing: -0.2px;
+        padding-top: 16px;
+        animation: fadeSlideUp 0.5s ease 0.1s both;
+      }
+      .greeting span {
+        color: var(--blue);
+      }
 
-/* --- stamps --- */
-.stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-top:6px}
-.stamp-slot{
-  aspect-ratio:1/1.05;border:2px dashed rgba(7,23,43,.35);border-radius:8px;position:relative;
-  display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.35);
-}
-.stamp-slot .co-name{position:absolute;bottom:6px;font:700 9px "Space Mono";opacity:.5;letter-spacing:.03em;text-transform:uppercase}
-.stamp-mark{
-  transform:rotate(-14deg) scale(1);border:3px solid var(--stamp);color:var(--stamp);border-radius:50%;
-  width:78%;height:78%;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font-family:"Space Mono";text-align:center;position:relative;mix-blend-mode:multiply;
-}
-.stamp-mark b{font:900 13px "Archivo Black";letter-spacing:-.5px;line-height:1;text-transform:uppercase}
-.stamp-mark span{font:700 8px "Space Mono";margin-top:3px}
-.stamp-mark:before,.stamp-mark:after{
-  content:"";position:absolute;inset:5px;border:1px solid var(--stamp);border-radius:50%;opacity:.6
-}
-.stamp-slot.stamped{border-style:solid;border-color:transparent}
-.stamp-slot.no-slot .co-name{opacity:.3}
-.no-slot-mark{
-  font:700 9px "Space Mono";color:rgba(7,23,43,.4);text-transform:uppercase;letter-spacing:.05em;
-  border:2px solid rgba(7,23,43,.2);border-radius:50%;width:60%;height:60%;display:grid;place-items:center;
-  text-align:center;padding:6px
-}
+      /* --- login form --- */
+      #login-view .card {
+        max-width: 420px;
+        margin: 0 auto;
+      }
+      .field {
+        margin-top: 18px;
+      }
+      .field label {
+        display: block;
+        font: 700 10px "Space Mono";
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.7;
+        margin-bottom: 8px;
+      }
+      .field input {
+        width: 100%;
+        padding: 14px 16px;
+        font: 700 16px "Space Mono";
+        background: var(--white);
+        border: 2px solid var(--ink);
+        border-radius: 6px;
+        color: var(--ink);
+        letter-spacing: 0.03em;
+      }
+      .field input:focus {
+        outline: none;
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px rgba(8, 103, 216, 0.2);
+      }
+      .submit-btn {
+        width: 100%;
+        margin-top: 22px;
+        padding: 15px;
+        font: 900 14px "Archivo Black";
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        background: var(--yellow);
+        border: 3px solid var(--ink);
+        border-radius: 6px;
+        color: var(--ink);
+        cursor: pointer;
+        box-shadow: 4px 4px 0 var(--ink);
+        transition:
+          transform 0.12s,
+          box-shadow 0.12s;
+      }
+      .submit-btn:hover:not(:disabled) {
+        transform: translate(-2px, -2px);
+        box-shadow: 6px 6px 0 var(--ink);
+      }
+      .submit-btn:active {
+        transform: translate(4px, 4px);
+        box-shadow: 0 0 0 var(--ink);
+      }
+      .submit-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .error-msg {
+        margin-top: 14px;
+        padding: 10px 12px;
+        background: rgba(179, 35, 28, 0.1);
+        border: 2px solid var(--stamp);
+        border-radius: 6px;
+        color: var(--stamp);
+        font: 700 11px "Space Mono";
+        text-align: center;
+      }
+      .error-msg.shake {
+        animation: shake 0.4s ease;
+      }
 
-.foot-note{margin-top:16px;padding-top:14px;border-top:2px dashed rgba(7,23,43,.25);font:700 10px "Space Mono";opacity:.6;text-align:center}
-.logout-btn{
-  margin-top:18px;width:100%;padding:12px;font:700 11px "Space Mono";text-transform:uppercase;letter-spacing:.05em;
-  background:transparent;border:2px solid var(--ink);border-radius:6px;color:var(--ink);cursor:pointer
-}
-.info{margin-top:26px;color:white;font-size:13px;font-weight:600;text-align:center;line-height:1.6;opacity:.9}
-</style>
-</head>
-<body>
-<div class="wrap">
+      /* --- stamps --- */
+      .stamps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        padding-top: 6px;
+      }
+      .stamp-slot {
+        aspect-ratio: 1/1.05;
+        border: 2px dashed rgba(7, 23, 43, 0.35);
+        border-radius: 8px;
+        position: relative;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.35);
+        opacity: 0;
+        animation: fadeSlideUp 0.4s ease both;
+        transition:
+          transform 0.15s,
+          background 0.2s;
+      }
+      .stamp-slot:nth-child(1) {
+        animation-delay: 0.08s;
+      }
+      .stamp-slot:nth-child(2) {
+        animation-delay: 0.14s;
+      }
+      .stamp-slot:nth-child(3) {
+        animation-delay: 0.2s;
+      }
+      .stamp-slot:nth-child(4) {
+        animation-delay: 0.26s;
+      }
+      .stamp-slot:nth-child(5) {
+        animation-delay: 0.32s;
+      }
+      .stamp-slot:nth-child(6) {
+        animation-delay: 0.38s;
+      }
+      .stamp-slot:nth-child(7) {
+        animation-delay: 0.44s;
+      }
+      .stamp-slot:nth-child(8) {
+        animation-delay: 0.5s;
+      }
+      .stamp-slot:nth-child(9) {
+        animation-delay: 0.56s;
+      }
+      .stamp-slot:not(.no-slot) {
+        cursor: pointer;
+      }
+      .stamp-slot:not(.no-slot):hover {
+        background: rgba(255, 255, 255, 0.6);
+        transform: translateY(-2px);
+      }
+      .stamp-slot:not(.no-slot):active {
+        transform: translateY(0) scale(0.97);
+      }
+      .stamp-slot.no-slot {
+        cursor: not-allowed;
+      }
+      .stamp-slot.pulse::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 8px;
+        pointer-events: none;
+        animation: stampFlash 0.5s ease-out;
+      }
+      .stamp-slot .co-name {
+        position: absolute;
+        bottom: 6px;
+        font: 700 9px "Space Mono";
+        opacity: 0.5;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+      .slot-info {
+        font: 700 9px "Space Mono";
+        color: var(--ink);
+        text-align: center;
+        border: 2px solid rgba(7, 23, 43, 0.3);
+        background: rgba(255, 255, 255, 0.55);
+        border-radius: 50%;
+        width: 60%;
+        height: 60%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 6px;
+        position: relative;
+        z-index: 1;
+      }
+      .slot-info b {
+        font: 900 12px "Archivo Black";
+        letter-spacing: -0.3px;
+        text-transform: uppercase;
+        line-height: 1;
+      }
+      .slot-info span {
+        font: 700 9px "Space Mono";
+        opacity: 0.65;
+      }
+      .stamp-mark {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        transform: rotate(-14deg) scale(0);
+        border: 3px solid var(--stamp);
+        color: var(--stamp);
+        border-radius: 50%;
+        width: 60%;
+        height: 60%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: "Space Mono";
+        text-align: center;
+        transition: transform 0.38s cubic-bezier(0.2, 1.4, 0.4, 1);
+        z-index: 2;
+        mix-blend-mode: multiply;
+        background: rgba(255, 253, 246, 0.35);
+      }
+      .stamp-mark b {
+        font: 900 14px "Archivo Black";
+        letter-spacing: -0.3px;
+        line-height: 1.1;
+        text-transform: uppercase;
+      }
+      .stamp-mark span {
+        font: 700 8px "Space Mono";
+        margin-top: 3px;
+      }
+      .stamp-mark:before,
+      .stamp-mark:after {
+        content: "";
+        position: absolute;
+        inset: 5px;
+        border: 1px solid var(--stamp);
+        border-radius: 50%;
+        opacity: 0.6;
+      }
+      .stamp-slot.stamped .stamp-mark {
+        transform: rotate(-14deg) scale(1);
+      }
+      .stamp-slot.stamped {
+        border-style: solid;
+        border-color: transparent;
+      }
+      .stamp-slot.no-slot .co-name {
+        opacity: 0.3;
+      }
+      .no-slot-mark {
+        font: 700 9px "Space Mono";
+        color: rgba(7, 23, 43, 0.4);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border: 2px solid rgba(7, 23, 43, 0.2);
+        border-radius: 50%;
+        width: 60%;
+        height: 60%;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 6px;
+      }
 
-  <!-- ============ LOGIN VIEW ============ -->
-  <div id="login-view">
-    <div class="label">SCAN CONFIRMED — SIGN IN TO VIEW YOUR PASSPORT</div>
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <h1>Route Passport</h1>
-          <p>PHASE 3 · CV CLINIC ENTRY DOCUMENT</p>
+      .foot-note {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 2px dashed rgba(7, 23, 43, 0.25);
+        font: 700 10px "Space Mono";
+        opacity: 0.6;
+        text-align: center;
+      }
+      .logout-btn {
+        margin-top: 18px;
+        width: 100%;
+        padding: 12px;
+        font: 700 11px "Space Mono";
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        background: transparent;
+        border: 2px solid var(--ink);
+        border-radius: 6px;
+        color: var(--ink);
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          transform 0.1s;
+      }
+      .logout-btn:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+      .logout-btn:active {
+        transform: scale(0.98);
+      }
+      .info {
+        margin-top: 26px;
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: center;
+        line-height: 1.6;
+        opacity: 0.9;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- ============ LOGIN VIEW ============ -->
+      <div id="login-view">
+        <div class="label">SCAN CONFIRMED — SIGN IN TO VIEW YOUR PASSPORT</div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h1>Route Passport</h1>
+              <p>PHASE 3 · CV CLINIC ENTRY DOCUMENT</p>
+            </div>
+            <div class="badge">✈</div>
+          </div>
+          <form id="login-form">
+            <div class="field">
+              <label for="student-id">Login Number</label>
+              <input
+                type="text"
+                id="student-id"
+                name="student-id"
+                placeholder="e.g. CV_129"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <button type="submit" class="submit-btn" id="login-btn">
+              View My Passport
+            </button>
+            <div class="error-msg" id="login-error" hidden></div>
+          </form>
         </div>
-        <div class="badge">✈</div>
       </div>
-      <form id="login-form">
-        <div class="field">
-          <label for="student-id">Login Number</label>
-          <input type="text" id="student-id" name="student-id" placeholder="e.g. CV_129" autocomplete="off" required>
+
+      <!-- ============ PASSPORT VIEW ============ -->
+      <div id="passport-view" hidden>
+        <div class="label">YOUR ALLOCATED SCHEDULE</div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h1>Route Passport</h1>
+              <p>PHASE 3 · CV CLINIC ENTRY DOCUMENT</p>
+            </div>
+            <div class="badge">✈</div>
+          </div>
+          <div class="greeting" id="greeting">Hi there!</div>
+          <div class="delegate-row">
+            <span id="delegate-id">DELEGATE</span>
+            <span id="delegate-name">——</span>
+          </div>
+
+          <div class="stamps" id="stamps"></div>
+          <div class="foot-note">
+            Tap a company once you've visited it to stamp your passport · blank
+            border = no slot with that company
+          </div>
         </div>
-        <button type="submit" class="submit-btn" id="login-btn">View My Passport</button>
-        <div class="error-msg" id="login-error" hidden></div>
-      </form>
+        <button class="logout-btn" id="logout-btn">
+          &larr; Log out / switch student number
+        </button>
+      </div>
     </div>
-    <div class="info">Loading schedule data...</div>
-  </div>
 
-  <!-- ============ PASSPORT VIEW ============ -->
-  <div id="passport-view" hidden>
-    <div class="label">YOUR ALLOCATED SCHEDULE</div>
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <h1>Route Passport</h1>
-          <p>PHASE 3 · CV CLINIC ENTRY DOCUMENT</p>
-        </div>
-        <div class="badge">✈</div>
-      </div>
-      <div class="greeting" id="greeting">Hi there!</div>
-      <div class="delegate-row">
-        <span id="delegate-id">DELEGATE №——</span>
-        <span id="delegate-name">——</span>
-      </div>
-
-      <div class="stamps" id="stamps"></div>
-      <div class="foot-note">A stamp = confirmed slot &amp; time · blank border = no slot with that company</div>
-    </div>
-    <button class="logout-btn" id="logout-btn">← Look up a different student number</button>
-  </div>
-
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-<script>
-/* =====================================================================
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script>
+      /* =====================================================================
    CONFIG
    The schedule CSV is a grid: first column = time slot label, every other
    column = one company, each cell = "Student Name - CV_123" (or blank, or
@@ -149,171 +536,215 @@ body{background:var(--blue);color:var(--ink);font-family:Inter,Arial,sans-serif;
    name in whichever cells they appear in. A student can appear in more
    than one company/time cell — every match becomes one stamp.
    ===================================================================== */
-const CSV_PATH = 'times.csv';
+      const CSV_PATH = "times.csv";
 
-// Rows whose time-slot label matches this are ignored (break rows, footer notes).
-const SKIP_ROW_PATTERN = /lunch|not available/i;
-/* ===================================================================== */
+      // Rows whose time-slot label matches this are ignored (break rows, footer notes).
+      const SKIP_ROW_PATTERN = /lunch|not available/i;
+      /* ===================================================================== */
 
-// company key (lowercased header) -> { display, columns: [colIndex,...] }
-let COMPANIES = [];
-// CV id (e.g. "CV_129") -> [{ companyKey, companyDisplay, time, name }, ...]
-let STUDENT_INDEX = {};
+      // company key (lowercased header) -> { display, columns: [colIndex,...] }
+      let COMPANIES = [];
+      // CV id (e.g. "CV_129") -> [{ companyKey, companyDisplay, time, name }, ...]
+      let STUDENT_INDEX = {};
 
-const loginView = document.getElementById('login-view');
-const passportView = document.getElementById('passport-view');
-const loginForm = document.getElementById('login-form');
-const loginBtn = document.getElementById('login-btn');
-const loginError = document.getElementById('login-error');
-const infoNote = document.querySelector('#login-view .info');
-const stampsEl = document.getElementById('stamps');
-const delegateIdEl = document.getElementById('delegate-id');
-const delegateNameEl = document.getElementById('delegate-name');
-const greetingEl = document.getElementById('greeting');
+      const loginView = document.getElementById("login-view");
+      const passportView = document.getElementById("passport-view");
+      const loginForm = document.getElementById("login-form");
+      const loginBtn = document.getElementById("login-btn");
+      const loginError = document.getElementById("login-error");
+      const stampsEl = document.getElementById("stamps");
+      const delegateIdEl = document.getElementById("delegate-id");
+      const delegateNameEl = document.getElementById("delegate-name");
+      const greetingEl = document.getElementById("greeting");
 
-// Pulls the trailing "CV_123" style id and the name before it out of a cell.
-function extractStudent(cell) {
-  if (!cell) return null;
-  const text = String(cell).replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!text || /^waitlist$/i.test(text)) return null;
-  const m = text.match(/(CV[_\s]?\d+)\.?\s*$/i);
-  if (!m) return null;
-  const digits = m[1].replace(/\D/g, '');
-  const id = 'CV_' + digits;
-  const name = text.slice(0, m.index).replace(/[-–—\s]+$/, '').trim();
-  return { id, name };
-}
+      // Pulls the trailing "CV_123" style id and the name before it out of a cell.
+      function extractStudent(cell) {
+        if (!cell) return null;
+        const text = String(cell)
+          .replace(/\r?\n/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (!text || /^waitlist$/i.test(text)) return null;
+        const m = text.match(/(CV[_\s]?\d+)\.?\s*$/i);
+        if (!m) return null;
+        const digits = m[1].replace(/\D/g, "");
+        const id = "CV_" + digits;
+        const name = text
+          .slice(0, m.index)
+          .replace(/[-–—\s]+$/, "")
+          .trim();
+        return { id, name };
+      }
 
-// Digits-only, leading-zero-insensitive comparison so "129", "CV129",
-// "cv_129" and "CV_129" all resolve to the same record.
-function idDigits(raw) {
-  const m = String(raw || '').match(/\d+/);
-  return m ? parseInt(m[0], 10) : NaN;
-}
+      // Digits-only, leading-zero-insensitive comparison so "129", "CV129",
+      // "cv_129" and "CV_129" all resolve to the same record.
+      function idDigits(raw) {
+        const m = String(raw || "").match(/\d+/);
+        return m ? parseInt(m[0], 10) : NaN;
+      }
 
-function loadData() {
-  Papa.parse(CSV_PATH, {
-    download: true,
-    header: false,
-    skipEmptyLines: 'greedy',
-    complete: (results) => {
-      buildIndex(results.data);
-      const count = Object.keys(STUDENT_INDEX).length;
-      infoNote.textContent = `Ready — ${count} student record${count === 1 ? '' : 's'} loaded.`;
-      loginBtn.disabled = false;
-    },
-    error: (err) => {
-      infoNote.textContent = 'Could not load schedule data. Check that times.csv is reachable (serve this folder over http, not file://).';
-      loginBtn.disabled = true;
-      console.error(err);
-    }
-  });
-}
+      // Keeps the student logged in across visits/refreshes on this device.
+      const LOGIN_COOKIE = "rp_login_id";
+      function setCookie(name, value, days) {
+        const expires = new Date(Date.now() + days * 864e5).toUTCString();
+        document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; samesite=lax`;
+      }
+      function getCookie(name) {
+        const match = document.cookie.match(
+          new RegExp("(?:^|; )" + name + "=([^;]*)"),
+        );
+        return match ? decodeURIComponent(match[1]) : null;
+      }
 
-function buildIndex(rows) {
-  COMPANIES = [];
-  STUDENT_INDEX = {};
-  if (!rows || !rows.length) return;
+      function attemptAutoLogin() {
+        const savedId = getCookie(LOGIN_COOKIE);
+        if (!savedId) return;
+        const record = findStudent(savedId);
+        if (record) renderPassport(record);
+      }
 
-  const header = rows[0];
-  const seen = {};
-  for (let i = 1; i < header.length; i++) {
-    const display = (header[i] || '').trim();
-    if (!display) continue;
-    const key = display.toLowerCase();
-    if (!seen[key]) {
-      seen[key] = { display, columns: [i] };
-      COMPANIES.push(seen[key]);
-    } else {
-      seen[key].columns.push(i);
-    }
-  }
-
-  for (let r = 1; r < rows.length; r++) {
-    const row = rows[r];
-    if (!row || !row[0] || !String(row[0]).trim()) continue;
-    const time = String(row[0]).trim();
-    if (SKIP_ROW_PATTERN.test(time)) continue;
-
-    COMPANIES.forEach(co => {
-      co.columns.forEach(colIdx => {
-        const parsed = extractStudent(row[colIdx]);
-        if (!parsed) return;
-        if (!STUDENT_INDEX[parsed.id]) STUDENT_INDEX[parsed.id] = [];
-        STUDENT_INDEX[parsed.id].push({
-          companyKey: co.display.toLowerCase(),
-          companyDisplay: co.display,
-          time,
-          name: parsed.name
+      function loadData() {
+        Papa.parse(CSV_PATH, {
+          download: true,
+          header: false,
+          skipEmptyLines: "greedy",
+          complete: (results) => {
+            buildIndex(results.data);
+            loginBtn.disabled = false;
+            attemptAutoLogin();
+          },
+          error: (err) => {
+            loginError.textContent =
+              "Could not load schedule data. Check that times.csv is reachable (serve this folder over http, not file://).";
+            loginError.hidden = false;
+            loginBtn.disabled = true;
+            console.error(err);
+          },
         });
-      });
-    });
-  }
-}
+      }
 
-function findStudent(input) {
-  const target = idDigits(input);
-  if (Number.isNaN(target)) return null;
-  for (const id in STUDENT_INDEX) {
-    if (idDigits(id) === target) return { id, entries: STUDENT_INDEX[id] };
-  }
-  return null;
-}
+      function buildIndex(rows) {
+        COMPANIES = [];
+        STUDENT_INDEX = {};
+        if (!rows || !rows.length) return;
 
-function renderPassport(record) {
-  const { id, entries } = record;
-  const fullName = entries[0] ? entries[0].name : '';
-  const firstName = fullName.split(' ')[0] || 'there';
-  greetingEl.innerHTML = `Hi, <span>${firstName}</span>!`;
-  delegateIdEl.textContent = `DELEGATE №${id.replace('CV_', '')}`;
-  delegateNameEl.textContent = fullName;
+        const header = rows[0];
+        const seen = {};
+        for (let i = 1; i < header.length; i++) {
+          const display = (header[i] || "").trim();
+          if (!display) continue;
+          const key = display.toLowerCase();
+          if (!seen[key]) {
+            seen[key] = { display, columns: [i] };
+            COMPANIES.push(seen[key]);
+          } else {
+            seen[key].columns.push(i);
+          }
+        }
 
-  stampsEl.innerHTML = '';
-  COMPANIES.forEach(co => {
-    const key = co.display.toLowerCase();
-    const match = entries.find(e => e.companyKey === key);
-    const slot = document.createElement('div');
+        for (let r = 1; r < rows.length; r++) {
+          const row = rows[r];
+          if (!row || !row[0] || !String(row[0]).trim()) continue;
+          const time = String(row[0]).trim();
+          if (SKIP_ROW_PATTERN.test(time)) continue;
 
-    if (match) {
-      slot.className = 'stamp-slot stamped';
-      slot.innerHTML = `
-        <div class="stamp-mark"><b>${co.display}</b><span>${match.time}</span></div>
-        <div class="co-name">${co.display}</div>`;
-    } else {
-      slot.className = 'stamp-slot no-slot';
-      slot.innerHTML = `
+          COMPANIES.forEach((co) => {
+            co.columns.forEach((colIdx) => {
+              const parsed = extractStudent(row[colIdx]);
+              if (!parsed) return;
+              if (!STUDENT_INDEX[parsed.id]) STUDENT_INDEX[parsed.id] = [];
+              STUDENT_INDEX[parsed.id].push({
+                companyKey: co.display.toLowerCase(),
+                companyDisplay: co.display,
+                time,
+                name: parsed.name,
+              });
+            });
+          });
+        }
+      }
+
+      function findStudent(input) {
+        const target = idDigits(input);
+        if (Number.isNaN(target)) return null;
+        for (const id in STUDENT_INDEX) {
+          if (idDigits(id) === target)
+            return { id, entries: STUDENT_INDEX[id] };
+        }
+        return null;
+      }
+
+      function renderPassport(record) {
+        const { id, entries } = record;
+        const fullName = entries[0] ? entries[0].name : "";
+        const firstName = fullName.split(" ")[0] || "there";
+        greetingEl.innerHTML = `Hi, <span>${firstName}</span>!`;
+        delegateIdEl.textContent = `DELEGATE №${id}`;
+        delegateNameEl.textContent = fullName;
+
+        const visitedKey = `visited_${id}`;
+        const visited = JSON.parse(localStorage.getItem(visitedKey) || "{}");
+
+        stampsEl.innerHTML = "";
+        COMPANIES.forEach((co) => {
+          const key = co.display.toLowerCase();
+          const match = entries.find((e) => e.companyKey === key);
+          const slot = document.createElement("div");
+
+          if (match) {
+            slot.className = "stamp-slot" + (visited[key] ? " stamped" : "");
+            slot.innerHTML = `
+        <div class="slot-info"><b>${co.display}</b><span>${match.time}</span></div>
+        <div class="stamp-mark"><b>✓ Complete</b></div>`;
+            slot.addEventListener("click", () => {
+              const isStamped = slot.classList.toggle("stamped");
+              visited[key] = isStamped;
+              localStorage.setItem(visitedKey, JSON.stringify(visited));
+              if (isStamped) {
+                slot.classList.add("pulse");
+                setTimeout(() => slot.classList.remove("pulse"), 500);
+              }
+            });
+          } else {
+            slot.className = "stamp-slot no-slot";
+            slot.innerHTML = `
         <div class="no-slot-mark">NO<br>SLOT</div>
         <div class="co-name">${co.display}</div>`;
-    }
-    stampsEl.appendChild(slot);
-  });
+          }
+          stampsEl.appendChild(slot);
+        });
 
-  loginView.hidden = true;
-  passportView.hidden = false;
-}
+        loginView.hidden = true;
+        passportView.hidden = false;
+      }
 
-loginForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  loginError.hidden = true;
-  const id = document.getElementById('student-id').value;
-  const record = findStudent(id);
-  if (!record) {
-    loginError.textContent = `No schedule found for login number "${id}". Check for typos and try again.`;
-    loginError.hidden = false;
-    return;
-  }
-  renderPassport(record);
-});
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        loginError.hidden = true;
+        const id = document.getElementById("student-id").value;
+        const record = findStudent(id);
+        if (!record) {
+          loginError.textContent = `No schedule found for login number "${id}". Check for typos and try again.`;
+          loginError.hidden = false;
+          loginError.classList.remove("shake");
+          void loginError.offsetWidth;
+          loginError.classList.add("shake");
+          return;
+        }
+        setCookie(LOGIN_COOKIE, record.id, 180);
+        renderPassport(record);
+      });
 
-document.getElementById('logout-btn').addEventListener('click', () => {
-  passportView.hidden = true;
-  loginView.hidden = false;
-  document.getElementById('student-id').value = '';
-  loginError.hidden = true;
-});
+      document.getElementById("logout-btn").addEventListener("click", () => {
+        setCookie(LOGIN_COOKIE, "", -1);
+        passportView.hidden = true;
+        loginView.hidden = false;
+        document.getElementById("student-id").value = "";
+        loginError.hidden = true;
+      });
 
-loginBtn.disabled = true;
-loadData();
-</script>
-</body>
+      loginBtn.disabled = true;
+      loadData();
+    </script>
+  </body>
 </html>
