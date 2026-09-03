@@ -418,6 +418,20 @@
       .stamp-slot.no-slot .co-name {
         opacity: 0.3;
       }
+      .stamp-slot.waitlist:not(.stamped) {
+        border-style: dashed;
+        border-color: var(--stamp);
+      }
+      .stamp-slot.waitlist .slot-info {
+        border-color: var(--stamp);
+      }
+      .wl-badge {
+        font: 900 clamp(6px, 2vw, 7.5px) "Space Mono";
+        color: var(--stamp);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+      }
       .no-slot-mark {
         font: 700 clamp(6.5px, 2.4vw, 9px) "Space Mono";
         color: rgba(7, 23, 43, 0.4);
@@ -547,33 +561,38 @@
 
           <div class="stamps" id="stamps"></div>
           <div class="foot-note">
-            Tap a company once you've visited it to stamp your passport · blank
-            border = no slot with that company
+            Tap a company once you've visited it to stamp your passport ·
+            blank border = no slot with that company · dashed red border =
+            waiting list slot
           </div>
         </div>
         <button class="logout-btn" id="logout-btn">&larr; Bye Bye</button>
       </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script>
       /* =====================================================================
    CONFIG
-   The schedule CSV is a grid: first column = time slot label, every other
-   column = one company, each cell = "Student Name - CV_123" (or blank, or
-   "Waitlist"). A student's login number is the CV_### at the end of their
-   name in whichever cells they appear in. A student can appear in more
-   than one company/time cell — every match becomes one stamp.
+   The schedule lives in route_data.xlsx with two sheets:
+     1. Company Availability — first column = time slot label, every other
+        column = one company, cell = "UNAVAILABLE" when that company/rep
+        can't take visitors then.
+     2. Candidate Schedule — first column = REG NO. (e.g. CV_129), second
+        column = candidate name, every other column = one company (same
+        order as the availability sheet), cell = the time slot assigned to
+        that candidate for that company (or blank).
+   A candidate's slot is flagged as waiting list when the time/company pair
+   it falls in is marked UNAVAILABLE on the availability sheet.
    ===================================================================== */
-      const CSV_PATH = "times.csv";
-
-      // Rows whose time-slot label matches this are ignored (break rows, footer notes).
-      const SKIP_ROW_PATTERN = /lunch|not available/i;
+      const XLSX_PATH = "route_data.xlsx";
+      const AVAILABILITY_SHEET_INDEX = 0;
+      const SCHEDULE_SHEET_INDEX = 1;
       /* ===================================================================== */
 
-      // company key (lowercased header) -> { display, columns: [colIndex,...] }
+      // company key (lowercased header) -> { display, indices: [companyIndex,...] }
       let COMPANIES = [];
-      // CV id (e.g. "CV_129") -> [{ companyKey, companyDisplay, time, name }, ...]
+      // CV id (e.g. "CV_129") -> [{ companyKey, companyDisplay, time, name, waitlisted }, ...]
       let STUDENT_INDEX = {};
 
       const loginView = document.getElementById("login-view");
@@ -585,25 +604,6 @@
       const delegateIdEl = document.getElementById("delegate-id");
       const delegateNameEl = document.getElementById("delegate-name");
       const greetingEl = document.getElementById("greeting");
-
-      // Pulls the trailing "CV_123" style id and the name before it out of a cell.
-      function extractStudent(cell) {
-        if (!cell) return null;
-        const text = String(cell)
-          .replace(/\r?\n/g, " ")
-          .replace(/\s+/g, " ")
-          .trim();
-        if (!text || /^waitlist$/i.test(text)) return null;
-        const m = text.match(/(CV[_\s]?\d+)\.?\s*$/i);
-        if (!m) return null;
-        const digits = m[1].replace(/\D/g, "");
-        const id = "CV_" + digits;
-        const name = text
-          .slice(0, m.index)
-          .replace(/[-–—\s]+$/, "")
-          .trim();
-        return { id, name };
-      }
 
       // Digits-only, leading-zero-insensitive comparison so "129", "CV129",
       // "cv_129" and "CV_129" all resolve to the same record.
@@ -633,60 +633,110 @@
       }
 
       function loadData() {
-        Papa.parse(CSV_PATH, {
-          download: true,
-          header: false,
-          skipEmptyLines: "greedy",
-          complete: (results) => {
-            buildIndex(results.data);
+        fetch(XLSX_PATH)
+          .then((res) => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.arrayBuffer();
+          })
+          .then((buf) => {
+            const workbook = XLSX.read(buf, { type: "array" });
+            const availSheet =
+              workbook.Sheets[workbook.SheetNames[AVAILABILITY_SHEET_INDEX]];
+            const schedSheet =
+              workbook.Sheets[workbook.SheetNames[SCHEDULE_SHEET_INDEX]];
+            const availRows = XLSX.utils.sheet_to_json(availSheet, {
+              header: 1,
+              defval: "",
+            });
+            const schedRows = XLSX.utils.sheet_to_json(schedSheet, {
+              header: 1,
+              defval: "",
+            });
+            buildIndex(availRows, schedRows);
             loginBtn.disabled = false;
             attemptAutoLogin();
-          },
-          error: (err) => {
+          })
+          .catch((err) => {
             loginError.textContent =
-              "Could not load schedule data. Check that times.csv is reachable (serve this folder over http, not file://).";
+              "Could not load schedule data. Check that route_data.xlsx is reachable (serve this folder over http, not file://).";
             loginError.hidden = false;
             loginBtn.disabled = true;
             console.error(err);
-          },
-        });
+          });
       }
 
-      function buildIndex(rows) {
+      // time slot label -> [isUnavailable per company index 0..n-1]
+      function buildAvailabilityMap(availRows) {
+        const map = {};
+        for (let r = 1; r < availRows.length; r++) {
+          const row = availRows[r];
+          const time = String((row && row[0]) || "").trim();
+          if (!time) continue;
+          const flags = [];
+          for (let c = 1; c < row.length; c++) {
+            flags.push(/^unavailable$/i.test(String(row[c] || "").trim()));
+          }
+          map[time] = flags;
+        }
+        return map;
+      }
+
+      function buildIndex(availRows, schedRows) {
         COMPANIES = [];
         STUDENT_INDEX = {};
-        if (!rows || !rows.length) return;
+        if (!availRows || !availRows.length || !schedRows || !schedRows.length)
+          return;
 
-        const header = rows[0];
+        const availability = buildAvailabilityMap(availRows);
+
+        // Company headers: availability sheet lists them from column 1,
+        // schedule sheet lists the same companies (same order) from column 2.
+        const availHeader = availRows[0] || [];
+        const schedHeader = schedRows[0] || [];
+        const numCompanies = Math.max(
+          availHeader.length - 1,
+          schedHeader.length - 2,
+        );
+
         const seen = {};
-        for (let i = 1; i < header.length; i++) {
-          const display = (header[i] || "").trim();
+        for (let i = 0; i < numCompanies; i++) {
+          const display = String(
+            schedHeader[i + 2] || availHeader[i + 1] || "",
+          ).trim();
           if (!display) continue;
           const key = display.toLowerCase();
           if (!seen[key]) {
-            seen[key] = { display, columns: [i] };
+            seen[key] = { display, indices: [i] };
             COMPANIES.push(seen[key]);
           } else {
-            seen[key].columns.push(i);
+            seen[key].indices.push(i);
           }
         }
 
-        for (let r = 1; r < rows.length; r++) {
-          const row = rows[r];
-          if (!row || !row[0] || !String(row[0]).trim()) continue;
-          const time = String(row[0]).trim();
-          if (SKIP_ROW_PATTERN.test(time)) continue;
+        // Data rows start after the "COMPANY" header row and the
+        // "REG NO. / CANDIDATE NAME" sub-header row.
+        for (let r = 2; r < schedRows.length; r++) {
+          const row = schedRows[r];
+          const regNo = String((row && row[0]) || "").trim();
+          if (!regNo) continue;
+          const m = regNo.match(/(\d+)/);
+          if (!m) continue;
+          const id = "CV_" + m[1];
+          const name = String((row && row[1]) || "").trim();
 
           COMPANIES.forEach((co) => {
-            co.columns.forEach((colIdx) => {
-              const parsed = extractStudent(row[colIdx]);
-              if (!parsed) return;
-              if (!STUDENT_INDEX[parsed.id]) STUDENT_INDEX[parsed.id] = [];
-              STUDENT_INDEX[parsed.id].push({
+            co.indices.forEach((i) => {
+              const time = String(row[i + 2] || "").trim();
+              if (!time) return;
+              const flags = availability[time];
+              const waitlisted = !!(flags && flags[i]);
+              if (!STUDENT_INDEX[id]) STUDENT_INDEX[id] = [];
+              STUDENT_INDEX[id].push({
                 companyKey: co.display.toLowerCase(),
                 companyDisplay: co.display,
                 time,
-                name: parsed.name,
+                name,
+                waitlisted,
               });
             });
           });
@@ -721,10 +771,13 @@
           const slot = document.createElement("div");
 
           if (match) {
-            slot.className = "stamp-slot" + (visited[key] ? " stamped" : "");
+            slot.className =
+              "stamp-slot" +
+              (match.waitlisted ? " waitlist" : "") +
+              (visited[key] ? " stamped" : "");
             slot.innerHTML = `
-        <div class="slot-info"><b>${co.display}</b><span>${match.time}</span></div>
-        <div class="stamp-mark"><b>✓ Complete</b></div>`;
+        <div class="slot-info">${match.waitlisted ? '<em class="wl-badge">Waiting List</em>' : ""}<b>${co.display}</b><span>${match.time}</span></div>
+        <div class="stamp-mark"><b>${match.waitlisted ? "⏳ Waitlist" : "✓ Complete"}</b></div>`;
             slot.addEventListener("click", () => {
               const isStamped = slot.classList.toggle("stamped");
               visited[key] = isStamped;
